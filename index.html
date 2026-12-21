@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#111217">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ôn thi Hạng B">
+  <meta name="description" content="Ứng dụng ôn thi 600 câu hỏi lý thuyết lái xe ô tô hạng B số tự động theo bộ đề mới của Cục CSGT.">
+  <title>Ôn thi Hạng B ✦ 600 Câu Lý Thuyết Mới</title>
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preload" href="fonts/SNPro-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/SNPro-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== VIEW 1: HOME (BENTO 3 COLUMNS) ==================== -->
+    <main id="view-home" class="view active" aria-label="Màn hình chính">
+      <header class="bento-header">
+        <div class="header-top-row">
+          <div class="brand-heading">
+            <span class="eyebrow">600 CÂU MỚI CỤC CSGT <span class="star-lime" aria-hidden="true">✦</span></span>
+            <h1 class="hero-title">
+              Lý thuyết <span class="highlight-pill">Ôn thi Hạng B</span>
+            </h1>
+          </div>
+          <span class="star-pink" aria-hidden="true">✦</span>
+        </div>
+
+        <div class="progress-strip" aria-label="Tiến độ hoàn thành bộ đề">
+          <div class="progress-meta">
+            <span id="home-progress-label">Tiến độ: <strong>0/20</strong> đề đạt</span>
+            <span id="home-offline-badge" class="offline-pill" hidden>✦ Sẵn sàng offline</span>
+          </div>
+          <div class="progress-track">
+            <div id="home-progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="quick-pills-row">
+          <button type="button" id="btn-critical-60" class="pill-btn pill-critical">
+            <span class="pill-dot dot-coral" aria-hidden="true"></span>
+            <span>✦ 60 Câu điểm liệt</span>
+            <span class="pill-count">60</span>
+          </button>
+          <button type="button" id="btn-wrong-list" class="pill-btn pill-wrong">
+            <span class="pill-dot dot-lavender" aria-hidden="true"></span>
+            <span>Câu hay sai</span>
+            <span id="wrong-count-badge" class="pill-count">0</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="exam-section" aria-label="Danh sách bộ đề sát hạch">
+        <div class="section-caption">
+          <span>Chọn đề thi sát hạch (30 câu • 20 phút • Đạt ≥ 27/30)</span>
+        </div>
+        <div id="exam-bento-grid" class="bento-grid-3">
+          <!-- Populated dynamically by js/app.js: Tile 0 = Đề ngẫu nhiên, Tiles 1..20 = Đề số 1..20 -->
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== VIEW 2: EXAM & PRACTICE ==================== -->
+    <section id="view-exam" class="view" hidden aria-label="Màn hình làm bài">
+      <header class="exam-topbar">
+        <button type="button" id="btn-exam-back" class="icon-pill-btn" aria-label="Quay lại trang chủ">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
+
+        <div id="timer-pill" class="timer-pill" aria-live="off">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+          </svg>
+          <span id="timer-text">20:00</span>
+        </div>
+
+        <button type="button" id="btn-submit-exam" class="submit-pill-btn">Nộp bài</button>
+      </header>
+
+      <!-- Collapsible Question Number Palette -->
+      <div class="palette-card">
+        <div class="palette-bar">
+          <div class="palette-status">
+            <span id="exam-title-badge" class="exam-mode-label">Đề số 1</span>
+            <span class="sep-dot">•</span>
+            <span id="answered-progress-text">Đã chọn 0/30</span>
+          </div>
+          <div class="palette-actions">
+            <button type="button" id="btn-instant-tip" class="mini-pill-btn" hidden>Hiện mẹo</button>
+            <button type="button" id="btn-toggle-palette" class="palette-toggle-btn" aria-expanded="false" aria-controls="question-palette-grid">
+              <span id="palette-toggle-label">Bảng câu</span>
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9l6 6 6-6"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="question-palette-grid" class="palette-grid" hidden>
+          <!-- Question numbers 1..N -->
+        </div>
+      </div>
+
+      <!-- Swipeable Question Container -->
+      <article id="question-stage" class="question-bento-card">
+        <div class="question-meta-row">
+          <span id="q-index-badge" class="q-number-pill">Câu 1/30</span>
+          <span id="q-chapter-label" class="q-chapter-text">Chương 1</span>
+          <span id="q-critical-live-tag" class="tag-critical" hidden>ĐIỂM LIỆT</span>
+        </div>
+
+        <h2 id="q-content" class="q-heading">Đang tải câu hỏi...</h2>
+
+        <figure id="q-image-wrap" class="q-figure" hidden>
+          <img id="q-image" src="" alt="Hình minh họa câu hỏi" loading="lazy">
+          <figcaption class="zoom-hint">Chạm ảnh để phóng to</figcaption>
+        </figure>
+
+        <div id="q-options-list" class="options-stack" role="radiogroup" aria-label="Các phương án trả lời">
+          <!-- Option cards 1..4 -->
+        </div>
+
+        <div id="q-live-tip-box" class="tip-box" hidden>
+          <div class="tip-title">✦ Mẹo ghi nhớ</div>
+          <p id="q-live-tip-text" class="tip-body"></p>
+        </div>
+      </article>
+
+      <!-- Bottom Sticky 1-Hand Navigation -->
+      <nav class="exam-bottom-nav" aria-label="Điều hướng câu hỏi">
+        <button type="button" id="btn-prev-q" class="nav-big-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+          <span>Câu trước</span>
+        </button>
+        <button type="button" id="btn-next-q" class="nav-big-btn nav-big-next">
+          <span>Câu tiếp</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18l6-6-6-6"/>
+          </svg>
+        </button>
+      </nav>
+    </section>
+
+    <!-- ==================== VIEW 3: RESULT & EXPLANATION ==================== -->
+    <section id="view-result" class="view" hidden aria-label="Màn hình kết quả và giải thích">
+      <header class="result-topbar">
+        <button type="button" id="btn-result-home" class="icon-pill-btn" aria-label="Về trang chủ">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
+        <span id="result-exam-name" class="result-topbar-title">Kết quả bài thi</span>
+        <button type="button" id="btn-retry-exam" class="mini-retry-pill">Làm lại</button>
+      </header>
+
+      <!-- Bento Result Banner -->
+      <div id="result-banner" class="result-banner pass">
+        <div class="result-banner-top">
+          <div>
+            <span id="result-status-kicker" class="result-kicker">KẾT QUẢ SÁT HẠCH</span>
+            <h2 id="result-status-heading" class="result-verdict">ĐẠT ✦</h2>
+          </div>
+          <div id="result-score-pill" class="result-score-big">28/30</div>
+        </div>
+        <p id="result-reason-text" class="result-reason">Chúc mừng! Bạn đạt đủ từ 27/30 câu và không sai câu điểm liệt.</p>
+        <div class="result-stats-row">
+          <div class="result-stat-chip">
+            <span>Đúng</span>
+            <strong id="stat-correct">28</strong>
+          </div>
+          <div class="result-stat-chip">
+            <span>Sai / Bỏ trống</span>
+            <strong id="stat-wrong">2</strong>
+          </div>
+          <div class="result-stat-chip">
+            <span>Sai điểm liệt</span>
+            <strong id="stat-crit-wrong">0</strong>
+          </div>
+          <div class="result-stat-chip">
+            <span>Thời gian</span>
+            <strong id="stat-duration">05:12</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="filter-pills-bar" role="tablist" aria-label="Lọc câu hỏi xem lại">
+        <button type="button" class="filter-pill active" data-filter="all">
+          Tất cả <span id="count-filter-all" class="filter-count">30</span>
+        </button>
+        <button type="button" class="filter-pill" data-filter="wrong">
+          Câu sai <span id="count-filter-wrong" class="filter-count">0</span>
+        </button>
+        <button type="button" class="filter-pill" data-filter="critical">
+          Điểm liệt <span id="count-filter-critical" class="filter-count">0</span>
+        </button>
+      </div>
+
+      <!-- Detailed Review List -->
+      <div id="review-list" class="review-stack">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== FULLSCREEN IMAGE LIGHTBOX ==================== -->
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
+    <button type="button" id="btn-close-lightbox" class="lightbox-close" aria-label="Đóng ảnh">✕</button>
+    <div class="lightbox-stage">
+      <img id="lightbox-img" src="" alt="Hình biển báo, sa hình phóng to">
+    </div>
+    <p class="lightbox-caption">Chạm ra ngoài hoặc bấm ✕ để đóng</p>
+  </div>
+
+  <!-- ==================== CUSTOM BENTO MODAL (CONFIRM SUBMIT / EXIT / EMPTY) ==================== -->
+  <div id="modal-backdrop" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h3 id="modal-title" class="modal-heading">Xác nhận nộp bài?</h3>
+      <p id="modal-desc" class="modal-text">Bạn còn một số câu chưa chọn đáp án.</p>
+      <div class="modal-actions">
+        <button type="button" id="btn-modal-cancel" class="modal-btn modal-btn-ghost">Quay lại</button>
+        <button type="button" id="btn-modal-confirm" class="modal-btn modal-btn-primary">Nộp bài</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>

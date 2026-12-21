@@ -1,0 +1,32 @@
+{
+  "name": "Ôn thi Lý thuyết Hạng B - 600 Câu Mới",
+  "short_name": "Ôn thi Hạng B",
+  "description": "Web App ôn thi 600 câu hỏi lý thuyết lái xe ô tô hạng B số tự động theo bộ đề mới của Cục CSGT, chạy offline 100%.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111217",
+  "theme_color": "#111217",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
