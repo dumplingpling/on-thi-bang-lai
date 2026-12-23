@@ -308,10 +308,40 @@ button:focus-visible {
 }
 
 .section-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--text-secondary);
   padding: 0 4px;
+}
+
+.shuffle-set-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-card);
+  border: 1px solid rgba(197, 180, 250, 0.35);
+  color: var(--pastel-lavender);
+  font-size: 0.79rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.shuffle-set-btn:hover {
+  background-color: rgba(197, 180, 250, 0.14);
+  border-color: rgba(197, 180, 250, 0.6);
+}
+
+.shuffle-set-btn:active {
+  transform: scale(0.97);
 }
 
 /* 3-Column Bento Grid */

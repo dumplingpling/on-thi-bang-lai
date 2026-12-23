@@ -1,7 +1,7 @@
 /* ==========================================================================
    Service Worker - 100% Offline Cache (App Shell + Fonts + Data + Images)
    ========================================================================== */
-const CACHE_NAME = "on-thi-hang-b-cache-v7";
+const CACHE_NAME = "on-thi-hang-b-cache-v8";
 
 const CORE_ASSETS = [
   "./",

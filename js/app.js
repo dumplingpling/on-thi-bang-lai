@@ -58,6 +58,8 @@
     wrongCountBadge: document.getElementById("wrong-count-badge"),
     btnCritical60: document.getElementById("btn-critical-60"),
     btnWrongList: document.getElementById("btn-wrong-list"),
+    examSetCaption: document.getElementById("exam-set-caption"),
+    btnShuffleSets: document.getElementById("btn-shuffle-sets"),
     examBentoGrid: document.getElementById("exam-bento-grid"),
 
     btnExamBack: document.getElementById("btn-exam-back"),
@@ -117,15 +119,17 @@
   function loadPersistedState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { exams: {}, wrongIds: [], lastRandom: null };
+      if (!raw) return { exams: {}, wrongIds: [], lastRandom: null, examSetIds: null, setVersion: 1 };
       const parsed = JSON.parse(raw);
       return {
         exams: parsed && typeof parsed.exams === "object" ? parsed.exams : {},
         wrongIds: Array.isArray(parsed && parsed.wrongIds) ? parsed.wrongIds : [],
-        lastRandom: parsed && parsed.lastRandom ? parsed.lastRandom : null
+        lastRandom: parsed && parsed.lastRandom ? parsed.lastRandom : null,
+        examSetIds: Array.isArray(parsed && parsed.examSetIds) ? parsed.examSetIds : null,
+        setVersion: Number.isInteger(parsed && parsed.setVersion) && parsed.setVersion >= 1 ? parsed.setVersion : 1
       };
     } catch (_) {
-      return { exams: {}, wrongIds: [], lastRandom: null };
+      return { exams: {}, wrongIds: [], lastRandom: null, examSetIds: null, setVersion: 1 };
     }
   }
 
@@ -140,35 +144,74 @@
   /* ========================================================================
      Exam Generation (20 Fixed Exams + Random Class B Exam)
      ======================================================================== */
-  function buildFixedExams(questions) {
+  function buildFixedExams(questions, shuffle) {
     const buckets = Array.from({ length: FIXED_EXAM_COUNT }, () => []);
     const criticals = questions.filter((q) => q.isCritical);
-    const nonCriticals = questions.filter((q) => !q.isCritical);
+    const orderedCriticals = shuffle ? shuffleArray(criticals) : criticals;
 
     // 60 critical questions -> exact 3 critical questions per fixed exam
-    criticals.forEach((q, idx) => {
+    orderedCriticals.forEach((q, idx) => {
       buckets[idx % FIXED_EXAM_COUNT].push(q);
     });
 
-    // 540 non-critical questions sorted by chapter/id -> exact 27 per fixed exam
-    nonCriticals.forEach((q, idx) => {
-      buckets[idx % FIXED_EXAM_COUNT].push(q);
-    });
+    // 540 non-critical questions balanced per chapter -> exact 27 per fixed exam
+    if (shuffle) {
+      let cursor = 0;
+      for (let ch = 1; ch <= 6; ch++) {
+        const chPool = shuffleArray(questions.filter((q) => q.chapter === ch && !q.isCritical));
+        chPool.forEach((q) => {
+          buckets[cursor % FIXED_EXAM_COUNT].push(q);
+          cursor++;
+        });
+      }
+    } else {
+      const nonCriticals = questions.filter((q) => !q.isCritical);
+      nonCriticals.forEach((q, idx) => {
+        buckets[idx % FIXED_EXAM_COUNT].push(q);
+      });
+    }
 
     // Sort each exam ascending by question ID (rules -> kỹ thuật -> biển báo -> sa hình)
     buckets.forEach((arr) => arr.sort((a, b) => a.id - b.id));
     return buckets;
   }
 
-  function pickRandomItems(pool, count) {
-    const copy = pool.slice();
+  function shuffleArray(list) {
+    const copy = list.slice();
     for (let i = copy.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       const tmp = copy[i];
       copy[i] = copy[j];
       copy[j] = tmp;
     }
-    return copy.slice(0, Math.min(count, copy.length));
+    return copy;
+  }
+
+  function loadOrBuildFixedExams(questions) {
+    if (
+      Array.isArray(persisted.examSetIds) &&
+      persisted.examSetIds.length === FIXED_EXAM_COUNT
+    ) {
+      const restored = persisted.examSetIds.map((idList) =>
+        Array.isArray(idList) ? idList.map((id) => questionById.get(id)).filter(Boolean) : []
+      );
+      const isValid = restored.every((arr) => arr.length === EXAM_SIZE);
+      if (isValid) return restored;
+    }
+    return buildFixedExams(questions, false);
+  }
+
+  function createNewExamSet() {
+    fixedExams = buildFixedExams(allQuestions, true);
+    persisted.examSetIds = fixedExams.map((arr) => arr.map((q) => q.id));
+    persisted.setVersion = (persisted.setVersion || 1) + 1;
+    persisted.exams = {};
+    savePersistedState();
+    renderHome();
+  }
+
+  function pickRandomItems(pool, count) {
+    return shuffleArray(pool).slice(0, Math.min(count, pool.length));
   }
 
   function generateRandomClassBExam() {
@@ -222,6 +265,9 @@
     const pct = Math.round((passedCount / FIXED_EXAM_COUNT) * 100);
     els.homeProgressLabel.innerHTML = `Tiến độ: <strong>${passedCount}/${FIXED_EXAM_COUNT}</strong> đề đạt`;
     els.homeProgressFill.style.width = `${pct}%`;
+
+    const setLabel = persisted.setVersion > 1 ? `Bộ đề #${persisted.setVersion} • ` : "";
+    els.examSetCaption.textContent = `${setLabel}30 câu • 20 phút • Đạt ≥ 27/30`;
 
     // Valid wrong IDs count
     const validWrongIds = persisted.wrongIds.filter((id) => questionById.has(id));
@@ -857,6 +903,16 @@
     els.btnCritical60.addEventListener("click", () => startExam("critical60", 0));
     els.btnWrongList.addEventListener("click", () => startExam("wrong", 0));
 
+    els.btnShuffleSets.addEventListener("click", () => {
+      openModal(
+        "Tạo bộ 20 đề mới?",
+        "Hệ thống sẽ xáo trộn lại toàn bộ 600 câu thành 20 đề ngẫu nhiên mới (mỗi đề 30 câu, đủ 3 câu điểm liệt) và đặt lại tiến độ 20 đề về 0/20. Danh sách \"Câu hay sai\" vẫn được giữ nguyên.",
+        "Tạo bộ mới",
+        () => createNewExamSet(),
+        false
+      );
+    });
+
     els.btnExamBack.addEventListener("click", () => {
       const answeredCount = session.answers.filter((a) => a !== null).length;
       if (answeredCount > 0) {
@@ -1039,7 +1095,7 @@
       const data = await res.json();
       allQuestions = data;
       questionById = new Map(data.map((q) => [q.id, q]));
-      fixedExams = buildFixedExams(data);
+      fixedExams = loadOrBuildFixedExams(data);
       renderHome();
       registerServiceWorker(data);
     } catch (err) {
